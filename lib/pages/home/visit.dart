@@ -21,7 +21,7 @@ class Visit extends StatelessWidget {
             shape: BoxShape.circle, color: theme.colorScheme.primary),
         child: IconButton(
           onPressed: () {
-            Get.toNamed("/visitCreate");
+            Get.toNamed("/visit/create");
           },
           icon: const Icon(
             Icons.add_circle_outline_sharp,

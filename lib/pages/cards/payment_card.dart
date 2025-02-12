@@ -22,8 +22,8 @@ class PaymentCard extends StatelessWidget {
           const SizedBox(width: 5),
           IconButton(
               onPressed: () {
-                    // Navigator.pushNamed(context, "/paymentDetails", arguments: id);
-                    Get.toNamed("/paymentDetails", arguments: id);
+                    // Navigator.pushNamed(context, "/payment/details", arguments: id);
+                    Get.toNamed("/payment/details", arguments: id);
               },
               icon: const Icon(
                 Icons.info_outline,

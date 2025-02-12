@@ -21,8 +21,8 @@ class PatientCard extends StatelessWidget {
           const SizedBox(width: 10),
           IconButton(
               onPressed: () {
-                // Navigator.pushNamed(context, "/patientDetails", arguments: id);
-                Get.toNamed("/patientDetails", arguments: id);
+                // Navigator.pushNamed(context, "/patient/details", arguments: id);
+                Get.toNamed("/patient/details", arguments: id);
               },
               icon: const Icon(
                 Icons.info_outline,

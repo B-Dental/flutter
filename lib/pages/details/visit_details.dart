@@ -36,7 +36,7 @@ class VisitDetails extends StatelessWidget {
                             )),
                     IconButton(
                       onPressed: () {
-                        Get.toNamed("/visitCreate", arguments: {
+                        Get.toNamed("/visit/create", arguments: {
                           'id': controller.id,
                           'patientId': controller.patientId
                         });

@@ -22,7 +22,7 @@ class Patient extends StatelessWidget {
             shape: BoxShape.circle, color: theme.colorScheme.primary),
         child: IconButton(
           onPressed: () {
-            Get.toNamed("/patientCreate");
+            Get.toNamed("/patient/create");
           },
           icon: const Icon(
             Icons.person_add_alt_outlined,

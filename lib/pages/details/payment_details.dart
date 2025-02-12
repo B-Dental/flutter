@@ -44,7 +44,7 @@ class PaymentDetails extends StatelessWidget {
                     GetBuilder<PaymentDetailsController>(
                         builder: (controller) => IconButton(
                               onPressed: () {
-                                Get.toNamed("/paymentCreate", arguments: {
+                                Get.toNamed("/payment/create", arguments: {
                                   'id': controller.id,
                                   'patientId': controller.patientId
                                 });

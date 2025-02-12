@@ -15,8 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 SharedPreferences? sharedPreferences;
 // const url = "http://192.168.1.17:3000";
-// const url = "http://192.168.137.1:3000";
-const url = "https://b-dental.onrender.com";
+const url = "http://192.168.100.216:3000";
+// const url = "https://b-dental.onrender.com";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +30,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'GetX Demo',
+      title: 'B-Dental',
       themeMode: ThemeMode.system,
       theme: Themes.light,
       darkTheme: Themes.dark,
@@ -40,12 +40,15 @@ class MyApp extends StatelessWidget {
         ]),
         GetPage(name: "/signup", page: () => SignUp()),
         GetPage(name: "/home", page: () => Home()),
-        GetPage(name: "/patientDetails", page: () => PatientDetails()),
-        GetPage(name: "/paymentDetails", page: () => PaymentDetails()),
-        GetPage(name: "/visitDetails", page: () => VisitDetails()),
-        GetPage(name: "/patientCreate", page: () => PatientCreate()),
-        GetPage(name: "/paymentCreate", page: () => PaymentCreate()),
-        GetPage(name: "/visitCreate", page: () => VisitCreate()),
+        
+        GetPage(name: "/patient/details", page: () => PatientDetails()),
+        GetPage(name: "/patient/create", page: () => PatientCreate()),
+        
+        GetPage(name: "/payment/details", page: () => PaymentDetails()),
+        GetPage(name: "/payment/create", page: () => PaymentCreate()),
+
+        GetPage(name: "/visit/details", page: () => VisitDetails()),
+        GetPage(name: "/visit/create", page: () => VisitCreate()),
       ],
       debugShowCheckedModeBanner: false,
     );

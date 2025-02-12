@@ -21,7 +21,7 @@ class Payment extends StatelessWidget {
             shape: BoxShape.circle, color: theme.colorScheme.primary),
         child: IconButton(
           onPressed: () {
-            Get.toNamed("/paymentCreate");
+            Get.toNamed("/payment/create");
           },
           icon: const Icon(
             Icons.attach_money,

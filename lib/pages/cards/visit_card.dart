@@ -22,8 +22,8 @@ class VisitCard extends StatelessWidget {
           const SizedBox(width: 5),
           IconButton(
               onPressed: () {
-                    // Navigator.pushNamed(context, "/visitDetails", arguments: id);
-                    Get.toNamed("/visitDetails", arguments: id);
+                    // Navigator.pushNamed(context, "/visit/details", arguments: id);
+                    Get.toNamed("/visit/details", arguments: id);
               },
               icon: const Icon(
                 Icons.info_outline,

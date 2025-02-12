@@ -64,7 +64,7 @@ class PatientDetails extends StatelessWidget {
                     children: [
                       IconButton(
                         onPressed: () {
-                          Get.toNamed("/patientCreate",
+                          Get.toNamed("/patient/create",
                               arguments: {'id': controller.id});
                         },
                         icon: const Icon(
@@ -111,7 +111,7 @@ class PatientDetails extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           Get.toNamed(
-                            "/visitCreate",
+                            "/visit/create",
                             arguments: {
                               'patientId': controller.id,
                               'patient_name': controller.name,
@@ -145,7 +145,7 @@ class PatientDetails extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           Get.toNamed(
-                            "/paymentCreate",
+                            "/payment/create",
                             arguments: {
                               'patientId': controller.id,
                               'patient_name': controller.name,
