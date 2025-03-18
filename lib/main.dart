@@ -14,8 +14,8 @@ import 'package:getx_b_dental/themes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 SharedPreferences? sharedPreferences;
-// const url = "http://192.168.1.17:3000";
-const url = "http://192.168.100.216:3000";
+const url = "http://192.168.1.7:3000";
+// const url = "http://192.168.100.216:3000";
 // const url = "https://b-dental.onrender.com";
 
 void main() async {
