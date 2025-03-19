@@ -7,7 +7,7 @@ class PaymentCreate extends StatelessWidget {
   PaymentCreate({super.key});
 
   final PaymentCreateController controller = Get.put(PaymentCreateController());
-  final FocusNode phoneFocus = FocusNode(); 
+  final FocusNode phoneFocus = FocusNode();
   final FocusNode amountFocus = FocusNode();
 
   @override
@@ -40,18 +40,18 @@ class PaymentCreate extends StatelessWidget {
                       controller.patientPhone,
                       controller.patientSex == "Male" ? 1 : 0)
                   : TextField(
-              keyboardType: TextInputType.number,
-              style: textTheme.labelMedium,
-              controller: controller.phoneTextCont,
-              focusNode: phoneFocus,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                hintText: "Phone",
-              ),
-              onSubmitted: (_) {
-                FocusScope.of(context).requestFocus(amountFocus);
-              },
-            ),
+                      keyboardType: TextInputType.number,
+                      style: textTheme.labelMedium,
+                      controller: controller.phoneTextCont,
+                      focusNode: phoneFocus,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        hintText: "Phone",
+                      ),
+                      onSubmitted: (_) {
+                        FocusScope.of(context).requestFocus(amountFocus);
+                      },
+                    ),
             ),
             const SizedBox(height: 20),
             GetBuilder<PaymentCreateController>(
@@ -67,8 +67,10 @@ class PaymentCreate extends StatelessWidget {
             const SizedBox(height: 20),
             GetBuilder<PaymentCreateController>(
               id: 'date',
-              builder: (controller) => Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              builder: (controller) => Wrap(
+                spacing: 8.0,
+                runSpacing: 8.0,
+                alignment: WrapAlignment.spaceBetween,
                 children: [
                   Text(
                     style: textTheme.labelSmall,

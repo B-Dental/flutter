@@ -34,7 +34,7 @@ class VisitCreate extends StatelessWidget {
                       ),
               ),
               const SizedBox(height: 40),
-              
+
               // Name Field
               TextField(
                 style: textTheme.labelMedium,
@@ -44,34 +44,35 @@ class VisitCreate extends StatelessWidget {
                   hintText: "Name",
                 ),
                 onSubmitted: (_) {
-                  controller.patientName.isNotEmpty?
-                  FocusScope.of(context).requestFocus(descriptionFocus):
-                  FocusScope.of(context).requestFocus(phoneFocus);
+                  controller.patientName.isNotEmpty
+                      ? FocusScope.of(context).requestFocus(descriptionFocus)
+                      : FocusScope.of(context).requestFocus(phoneFocus);
                 },
               ),
               const SizedBox(height: 20),
 
               // Phone Field
               GetBuilder<VisitCreateController>(
-              builder: (controller) => controller.patientName.isNotEmpty
-                  ? PatientCard(
-                      controller.patientId!,
-                      controller.patientName,
-                      controller.patientPhone,
-                      controller.patientSex == "Male" ? 1 : 0)
-                  :TextField(
-                keyboardType: TextInputType.number,
-                style: textTheme.labelMedium,
-                controller: controller.phoneTextCont,
-                focusNode: phoneFocus,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  hintText: "Phone",
-                ),
-                onSubmitted: (_) {
-                  FocusScope.of(context).requestFocus(descriptionFocus);
-                },
-              )),
+                  builder: (controller) => controller.patientName.isNotEmpty
+                      ? PatientCard(
+                          controller.patientId!,
+                          controller.patientName,
+                          controller.patientPhone,
+                          controller.patientSex == "Male" ? 1 : 0)
+                      : TextField(
+                          keyboardType: TextInputType.number,
+                          style: textTheme.labelMedium,
+                          controller: controller.phoneTextCont,
+                          focusNode: phoneFocus,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            hintText: "Phone",
+                          ),
+                          onSubmitted: (_) {
+                            FocusScope.of(context)
+                                .requestFocus(descriptionFocus);
+                          },
+                        )),
               const SizedBox(height: 20),
 
               // Description Field
@@ -105,8 +106,10 @@ class VisitCreate extends StatelessWidget {
               // Date Picker
               GetBuilder<VisitCreateController>(
                 id: 'date',
-                builder: (controller) => Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                builder: (controller) => Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text(
                       style: textTheme.labelSmall,

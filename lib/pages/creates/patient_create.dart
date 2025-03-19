@@ -55,8 +55,10 @@ class PatientCreate extends StatelessWidget {
               // Birthdate Picker
               GetBuilder<PatientCreateController>(
                 id: 'birthdate',
-                builder: (controller) => Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                builder: (controller) => Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0, 
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text(
                       style: textTheme.labelSmall,
