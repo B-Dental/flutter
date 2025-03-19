@@ -59,6 +59,7 @@ class PatientCreate extends StatelessWidget {
                   spacing: 8.0,
                   runSpacing: 8.0, 
                   alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       style: textTheme.labelSmall,
