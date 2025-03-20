@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/controllers/auth_controller.dart';
+import 'package:getx_b_dental/pages/cards/url_input_dialog.dart';
 
 class Login extends StatelessWidget {
   Login({super.key});
@@ -95,6 +96,19 @@ class Login extends StatelessWidget {
                         )),
               ],
             ),
+            TextButton(
+              onPressed: () {
+                Get.defaultDialog(
+                  title: "Enter URL",
+                  content:
+                      UrlInputDialog(), // Custom widget for the input field
+                );
+              },
+              child: Text(
+                "Open URL Dialog",
+                style: textTheme.labelMedium,
+              ),
+            )
           ],
         ),
       ),

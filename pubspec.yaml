@@ -26,7 +26,10 @@ dev_dependencies:
 
 flutter_icons:
   android: true
-  image_path: "assets/logo.jpg"
+  windows: true
+  image_path: "assets/logo.png"
+  adaptive_icon_backgrounf: "#ffffff" 
+  adaptive_icon_foreground: "assets/logo_nobg.png" 
 
 flutter:
 
