@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "370420121822",
+    "project_id": "b-dental-flutter",
+    "storage_bucket": "b-dental-flutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370420121822:android:16b22adbad6e43c97fc24f",
+        "android_client_info": {
+          "package_name": "com.example.getx_b_dental"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMg27Themf8N6mPV3NlHIr1fjgZg0X6Js"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

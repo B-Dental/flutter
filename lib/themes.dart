@@ -17,7 +17,7 @@ class Themes {
 
   static ThemeData dark = ThemeData.dark().copyWith(
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(backgroundColor: darkColorPrimary, unselectedItemColor: darkDarkBG, selectedItemColor: darkColorAccent),
-    cardTheme: const CardTheme(color: darkColorPrimary,),
+    cardTheme: const CardThemeData(color: darkColorPrimary),
     iconTheme: const IconThemeData(
       color: darkColorAccent,
     ),
