@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:getx_b_dental/utils/refresh_bus.dart';
+import 'package:getx_b_dental/utils/session.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -6,13 +8,33 @@ import '../main.dart';
 
 class PatientController extends GetxController {
   var jwt = '';
+  var loaded = false;
+  String? error;
   var patients = <Map<String, dynamic>>[];
   var filteredPatients = <Map<String, dynamic>>[];
+  var query = '';
 
   @override
   void onInit() {
     super.onInit();
+    RefreshBus.add(this, getInfo);
     getInfo();
+  }
+
+  @override
+  void onClose() {
+    RefreshBus.remove(this);
+    super.onClose();
+  }
+
+  /// Keeps a loaded list on screen; the page offers Retry when there is none.
+  void _fail(String message) {
+    if (loaded) {
+      Get.snackbar('Error', message);
+      return;
+    }
+    error = message;
+    update();
   }
 
   Future<void> getInfo() async {
@@ -34,20 +56,23 @@ class PatientController extends GetxController {
       if (response.statusCode == 200) {
         final res = jsonDecode(response.body);
         patients.assignAll(List<Map<String, dynamic>>.from(res));
-        filteredPatients.assignAll(patients); // Initialize filtered list
+        filterPatients(query); // Keep the current search after a reload
+        loaded = true;
+        error = null;
         update();
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         final res = jsonDecode(response.body);
-        Get.snackbar("Error", res['error']);
-        sharedPreferences!.setBool('login', true);
-        Get.offAllNamed("/");
+        _fail(res['error'] ?? 'Something went wrong.');
       }
     } catch (e) {
-      Get.snackbar("Network Error", 'Please try again later.');
+      _fail('Network error. Please try again later.');
     }
   }
 
   void filterPatients(String query) {
+    this.query = query;
     if (query.isEmpty) {
       filteredPatients = List.from(patients);
     } else {
@@ -55,7 +80,8 @@ class PatientController extends GetxController {
         final nameLower = p['name'].toString().toLowerCase();
         final phoneLower = p['phone'].toString().toLowerCase();
         final searchLower = query.toLowerCase();
-        return nameLower.contains(searchLower) || phoneLower.contains(searchLower);
+        return nameLower.contains(searchLower) ||
+            phoneLower.contains(searchLower);
       }).toList();
     }
     update();

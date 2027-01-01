@@ -1,141 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/controllers/patient_create_controller.dart';
+import 'package:getx_b_dental/pages/widgets/form_page.dart';
 
 class PatientCreate extends StatelessWidget {
-  PatientCreate({super.key});
+  PatientCreate({super.key}) {
+    controller = Get.put(PatientCreateController(), tag: tag);
+  }
 
-  final PatientCreateController controller = Get.put(PatientCreateController());
+  // Each open page needs its own controller.
+  final String tag = UniqueKey().toString();
+  late final PatientCreateController controller;
+
+  Widget _watch(String id, Widget Function(PatientCreateController) builder) =>
+      GetBuilder<PatientCreateController>(tag: tag, id: id, builder: builder);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              GetBuilder<PatientCreateController>(
-                id: 'loading_title',
-                builder: (controller) => controller.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : Text(
-                        controller.patientId != null
-                            ? "Update Patient"
-                            : "Create Patient",
-                        style: textTheme.titleLarge,
-                      ),
-              ),
-              const SizedBox(height: 40),
-          
-              // Name Field
-              TextField(
-                style: textTheme.labelMedium,
-                controller: controller.nameTextCont,
-                decoration: const InputDecoration(
-                  hintText: "Name",
-                ),
-              ),
-              const SizedBox(height: 20),
-          
-              // Phone Field
-              TextField(
-                style: textTheme.labelMedium,
-                controller: controller.phoneTextCont,
-                enabled: controller.isPhoneEditable,
-                decoration: const InputDecoration(
-                  hintText: "Phone",
-                ),
-              ),
-              const SizedBox(height: 20),
-          
-              // Birthdate Picker
-              GetBuilder<PatientCreateController>(
-                id: 'birthdate',
-                builder: (controller) => Wrap(
-                  spacing: 8.0,
-                  runSpacing: 8.0, 
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      style: textTheme.labelSmall,
-                      controller.selectedBirthdate == null
-                          ? "Birthdate: (Not Selected)"
-                          : "Birthdate: ${controller.selectedBirthdate!.toString().split(' ')[0]}"
-                              ,
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final DateTime? picked = await showDatePicker(
-                          context: context,
-                          initialDate:
-                              controller.selectedBirthdate ?? DateTime.now(),
-                          firstDate: DateTime(1900),
-                          lastDate: DateTime.now(),
-                        );
-                        if (picked != null) {
-                          controller.setBirthdate(picked);
-                        }
-                      },
-                      child: Text("Select Birthdate",
-                      style: textTheme.labelMedium,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-          
-              // Sex Radio Buttons
-              GetBuilder<PatientCreateController>(
-                id: 'sex',
-                builder: (controller) => Column(
-                  children: [
-                    RadioListTile<String>(
-                      title: Text("Male", style: textTheme.labelMedium,),
-                      value: "Male",
-                      groupValue: controller.selectedSex,
-                      onChanged: (value) => controller.setSex(value),
-                    ),
-                    RadioListTile<String>(
-                      title: Text("Female", style: textTheme.labelMedium,),
-                      value: "Female",
-                      groupValue: controller.selectedSex,
-                      onChanged: (value) => controller.setSex(value),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-          
-              // Submit Button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      Get.back();
-                    },
-                    child: const Icon(Icons.arrow_back),
-                  ),
-                  GetBuilder<PatientCreateController>(
-                    id: 'loading_title',
-                    builder: (controller) => ElevatedButton(
-                      onPressed: controller.isLoading
-                          ? null
-                          : () => controller.createOrUpdatePatient(),
-                      child: Text("Submit", style: textTheme.labelMedium,),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+    return _watch(
+      'loading_title',
+      (controller) => FormPage(
+        title:
+            controller.patientId != null ? "Update patient" : "Create patient",
+        isLoading: controller.isLoading,
+        onSave: controller.createOrUpdatePatient,
+        children: [
+          TextField(
+            controller: controller.nameTextCont,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: "Name"),
           ),
-        ),
+          TextField(
+            controller: controller.phoneTextCont,
+            keyboardType: TextInputType.phone,
+            enabled: controller.isPhoneEditable,
+            decoration: InputDecoration(
+              labelText: "Phone",
+              helperText: controller.isPhoneEditable
+                  ? null
+                  : "The phone number can't be changed.",
+            ),
+          ),
+          _watch(
+            'birthdate',
+            (controller) => DateField(
+              label: 'Birthdate',
+              date: controller.selectedBirthdate,
+              onPicked: controller.setBirthdate,
+            ),
+          ),
+          _watch(
+            'sex',
+            (controller) => SegmentedButton<String>(
+              emptySelectionAllowed: true,
+              segments: const [
+                ButtonSegment(
+                    value: "Male", label: Text("Male"), icon: Icon(Icons.man)),
+                ButtonSegment(
+                    value: "Female",
+                    label: Text("Female"),
+                    icon: Icon(Icons.woman)),
+              ],
+              selected: {
+                if (controller.selectedSex != null) controller.selectedSex!
+              },
+              // Tapping the chosen side again keeps it chosen.
+              onSelectionChanged: (selection) {
+                if (selection.isNotEmpty) controller.setSex(selection.first);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

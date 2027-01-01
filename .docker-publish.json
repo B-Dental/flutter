@@ -1,0 +1,8 @@
+{
+  "image": "abdullahalbitar/albitar",
+  "name": "b-dental-web",
+  "private": true,
+  "platform": "linux/amd64",
+  "branch": "v2",
+  "test": "bash scripts/smoke-test.sh"
+}

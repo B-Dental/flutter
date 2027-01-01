@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/main.dart';
+import 'package:getx_b_dental/utils/session.dart';
 import 'package:getx_b_dental/pages/home/doctor.dart';
 import 'package:getx_b_dental/pages/home/patient.dart';
 import 'package:getx_b_dental/pages/home/visit.dart';
 import 'package:getx_b_dental/pages/home/payment.dart';
 import 'package:http/http.dart' as http;
-
 
 class HomeController extends GetxController {
   // Observable integer for the current index
@@ -37,11 +37,9 @@ class HomeController extends GetxController {
         },
       );
 
-      if (response.statusCode == 200) {
-        Get.offAllNamed('/');
-      }
+      if (response.statusCode == 401) expireSession();
     } catch (e) {
-        Get.offAllNamed('/');
+      // Offline: keep the session, each list reports its own network error.
     }
   }
 

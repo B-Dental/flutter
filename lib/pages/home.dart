@@ -17,41 +17,59 @@ class Home extends StatelessWidget {
   final deleteController = Get.lazyPut(() => DeleteController(), fenix: true);
   final HomeController controller = Get.put(HomeController(), permanent: true);
 
-  final List<BottomNavigationBarItem> desNav = [
-    const BottomNavigationBarItem(
-        icon: Icon(Icons.account_circle_outlined),
-        label: "Doctor",
-        activeIcon: Icon(Icons.account_circle_rounded)),
-    const BottomNavigationBarItem(
-        icon: Icon(Icons.sick_outlined),
-        label: "Patients",
-        activeIcon: Icon(Icons.sick)),
-    const BottomNavigationBarItem(
-        icon: Icon(Icons.view_timeline_outlined),
-        label: "Visits",
-        activeIcon: Icon(Icons.view_timeline)),
-    const BottomNavigationBarItem(
-        icon: Icon(Icons.payments_outlined),
-        label: "Payments",
-        activeIcon: Icon(Icons.payments)),
+  static const _tabs = [
+    ("Doctor", Icons.account_circle_outlined, Icons.account_circle),
+    ("Patients", Icons.people_outline, Icons.people),
+    ("Visits", Icons.medical_services_outlined, Icons.medical_services),
+    ("Payments", Icons.payments_outlined, Icons.payments),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: GetBuilder<HomeController>(
-          builder: (controller) => controller.screens[controller.currentIndex]),
-      bottomNavigationBar: GetBuilder<HomeController>(
-          builder: (controller) => BottomNavigationBar(
-                type: BottomNavigationBarType.fixed,
-                currentIndex: controller.currentIndex,
-                onTap: (index) {
-                  controller.changeTabIndex(index);
-                },
-                items: desNav,
-                unselectedItemColor: Colors.cyanAccent[900],
-                elevation: 5,
-              )),
-    );
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+
+    return GetBuilder<HomeController>(builder: (controller) {
+      final screen = controller.screens[controller.currentIndex];
+
+      return Scaffold(
+        body: !wide
+            ? screen
+            : Row(
+                children: [
+                  SafeArea(
+                    child: NavigationRail(
+                      selectedIndex: controller.currentIndex,
+                      onDestinationSelected: controller.changeTabIndex,
+                      labelType: NavigationRailLabelType.all,
+                      destinations: [
+                        for (final (label, icon, selected) in _tabs)
+                          NavigationRailDestination(
+                            icon: Icon(icon),
+                            selectedIcon: Icon(selected),
+                            label: Text(label),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: screen),
+                ],
+              ),
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                selectedIndex: controller.currentIndex,
+                onDestinationSelected: controller.changeTabIndex,
+                destinations: [
+                  for (final (label, icon, selected) in _tabs)
+                    NavigationDestination(
+                      icon: Icon(icon),
+                      selectedIcon: Icon(selected),
+                      label: label,
+                    ),
+                ],
+              ),
+      );
+    });
   }
 }

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:getx_b_dental/main.dart';
+import 'package:getx_b_dental/utils/session.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -39,10 +40,10 @@ class PatientCreateController extends GetxController {
   Future<void> fetchPatientDetails() async {
     if (patientId == null) return;
 
-    isLoading = true;
+    setLoading(true);
     update();
 
-    jwt = sharedPreferences!.getString("jwt")!;
+    jwt = sharedPreferences!.getString('jwt') ?? '';
 
     try {
       final response = await http.get(
@@ -60,6 +61,8 @@ class PatientCreateController extends GetxController {
         selectedBirthdate = DateTime.parse(data['birth']);
         selectedSex = data['sex'];
         isPhoneEditable = false;
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         Get.snackbar('Error', 'Failed to fetch patient details');
         Get.back();
@@ -75,6 +78,7 @@ class PatientCreateController extends GetxController {
   }
 
   Future<void> createOrUpdatePatient() async {
+    if (isLoading) return;
     if (nameTextCont.text.isEmpty ||
         phoneTextCont.text.isEmpty ||
         selectedBirthdate == null ||
@@ -83,10 +87,10 @@ class PatientCreateController extends GetxController {
       return;
     }
 
-    isLoading = true;
+    setLoading(true);
     update();
 
-    jwt = sharedPreferences!.getString("jwt")!;
+    jwt = sharedPreferences!.getString('jwt') ?? '';
 
     try {
       final headers = {
@@ -129,6 +133,8 @@ class PatientCreateController extends GetxController {
                 ? 'Patient created successfully'
                 : 'Patient updated successfully');
         Get.offNamedUntil("/home", (route) => route.settings.name == '/');
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         final res = jsonDecode(response.body);
         Get.snackbar('Error', res['error']);
@@ -137,7 +143,7 @@ class PatientCreateController extends GetxController {
       Get.snackbar('Error', 'Network error occurred');
     }
 
-    isLoading = false;
+    setLoading(false);
     update();
   }
 }

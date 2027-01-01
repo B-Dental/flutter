@@ -1,160 +1,83 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/controllers/visit_details_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:getx_b_dental/pages/cards/image_card.dart';
-import 'package:getx_b_dental/pages/widgets/card_scroller.dart';
-import 'package:getx_b_dental/pages/widgets/nav_bar.dart';
 import 'package:getx_b_dental/pages/cards/patient_card.dart';
+import 'package:getx_b_dental/pages/widgets/details_page.dart';
+import 'package:getx_b_dental/pages/widgets/section.dart';
+import 'package:getx_b_dental/utils/amount.dart';
 
 class VisitDetails extends StatelessWidget {
-  VisitDetails({super.key});
+  VisitDetails({super.key}) {
+    controller = Get.put(VisitDetailsController(), tag: tag);
+  }
 
-  final VisitDetailsController controller = Get.put(VisitDetailsController());
+  // Each open page needs its own controller, so a page opened from another
+  // record does not show that first record again.
+  final String tag = UniqueKey().toString();
+  late final VisitDetailsController controller;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return GetBuilder<VisitDetailsController>(
+      tag: tag,
+      builder: (controller) => DetailsPage(
+        type: 'visit',
+        id: controller.id,
+        loaded: controller.loaded,
+        error: controller.error,
+        onRetry: controller.getInfo,
+        onEdit: () => Get.toNamed("/visit/create", arguments: {
+          'id': controller.id,
+          'patientId': controller.patientId
+        }),
+        builder: (context) => [
+          InfoCard(children: [
+            LabeledValue('Visit', controller.name, large: true),
+            Wrap(spacing: 32, runSpacing: 16, children: [
+              LabeledValue('Charge', formatAmount(controller.charge)),
+              LabeledValue('Date', controller.date.substring(0, 10)),
+              LabeledValue('Doctor', 'Dr. ${controller.doctorName}'),
+            ]),
+            LabeledValue('Description', controller.description),
+          ]),
+          const SizedBox(height: 16),
+          Section(title: 'Patient', emptyMessage: '', children: [
+            PatientCard(
+                controller.patientId,
+                controller.patientName,
+                controller.patientPhone,
+                controller.patientSex == "Male" ? 1 : 0),
+          ]),
+          const SizedBox(height: 8),
+          Section(
+            title: 'Case photos',
+            emptyMessage: 'No photos yet.',
+            action: TextButton.icon(
+              onPressed: controller.uploadCasePhoto,
+              icon: const Icon(Icons.add_a_photo_outlined),
+              label: const Text('Add photo'),
+            ),
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GetBuilder<VisitDetailsController>(
-                        builder: (controller) => Text(
-                              controller.name,
-                              style: textTheme.titleSmall,
-                            )),
-                    IconButton(
-                      onPressed: () {
-                        Get.toNamed("/visit/create", arguments: {
-                          'id': controller.id,
-                          'patientId': controller.patientId
-                        });
-                      },
-                      icon: const Icon(
-                        Icons.edit_note_rounded,
-                        size: 36,
-                      ),
-                    ),
-                  ],
+              if (controller.casePhotos.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      for (final cp in controller.casePhotos)
+                        ImageCard(
+                            id: cp['id'],
+                            date: cp['date'],
+                            imageUrl: cp['imageUrl'],
+                            type: cp['type']),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              GetBuilder<VisitDetailsController>(
-                  builder: (controller) => Text(
-                        controller.description,
-                        softWrap: true,
-                        style: textTheme.labelSmall,
-                      )),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  buildSectionTitle("CasePhotos:", textTheme.titleSmall),
-                  IconButton(
-                    onPressed: () {
-                      controller.uploadCasePhoto();
-                    },
-                    icon: const Icon(
-                      Icons.add_circle_outline_sharp,
-                      size: 30,
-                    ),
-                  )
-                ],
-              ),
-              GetBuilder<VisitDetailsController>(
-                      builder: (controller) => CardScroller(
-                height: 260,
-                scrollDirection: Axis.horizontal,
-                children: controller.casePhotos
-                    .map((cp) =>
-                        ImageCard( id: cp['id'],date: cp['date'], imageUrl: cp['imageUrl'], type: cp['type'],))
-                    .toList(),
-              )),
-              const SizedBox(height: 10,),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  GetBuilder<VisitDetailsController>(
-                      builder: (controller) => Text(
-                            controller.date.substring(0, 10),
-                            softWrap: true,
-                            style: textTheme.labelMedium,
-                          )),
-                ],
-              ),
-              Divider(color: theme.dividerColor),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Dr: ',
-                        style: textTheme.titleSmall,
-                      ),
-                      GetBuilder<VisitDetailsController>(
-                          builder: (controller) => Text(
-                                controller.doctorName,
-                                style: textTheme.labelLarge,
-                              )),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Text(
-                        'Charge: ',
-                        style: textTheme.titleSmall,
-                      ),
-                      GetBuilder<VisitDetailsController>(
-                          builder: (controller) => Text(
-                                controller.charge,
-                                style: textTheme.labelLarge,
-                              )),
-                      Text(
-                        ' SYP',
-                        style: textTheme.labelLarge,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  GetBuilder<VisitDetailsController>(
-                      builder: (controller) => PatientCard(
-                            controller.patientId,
-                            controller.patientName,
-                            controller.patientPhone,
-                            controller.patientSex == "Male" ? 1 : 0,
-                          )),
-                  const SizedBox(height: 20),
-                ],
-              ),
-              GetBuilder<VisitDetailsController>(
-                  builder: (controller) => NavBar('visit', controller.id)),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
-}
-
-Widget buildSectionTitle(String title, TextStyle? style) {
-  return Padding(
-    padding: const EdgeInsets.fromLTRB(10, 0, 0, 0),
-    child: Text(
-      title,
-      style: style,
-    ),
-  );
 }

@@ -15,14 +15,13 @@ class UrlInputDialog extends StatelessWidget {
         TextField(
           controller: urlController,
           decoration: const InputDecoration(
-            hintText: "Enter URL",
-            border: OutlineInputBorder(),
+            labelText: "Server address",
           ),
-          
+          keyboardType: TextInputType.url,
         ),
         const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+        Wrap(
+          spacing: 8,
           children: [
             TextButton(
               onPressed: () {
@@ -30,15 +29,16 @@ class UrlInputDialog extends StatelessWidget {
               },
               child: const Text("Cancel"),
             ),
-            ElevatedButton(
+            FilledButton(
               onPressed: () {
                 String enteredUrl = urlController.text.trim();
                 if (enteredUrl.isNotEmpty) {
                   url = enteredUrl;
+                  sharedPreferences!.setString('url', enteredUrl);
                   Get.back();
                 }
               },
-              child: const Text("Submit"),
+              child: const Text("Save"),
             ),
           ],
         ),

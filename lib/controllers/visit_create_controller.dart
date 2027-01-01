@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:getx_b_dental/main.dart';
+import 'package:getx_b_dental/utils/amount.dart';
+import 'package:getx_b_dental/utils/session.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -50,7 +52,7 @@ class VisitCreateController extends GetxController {
 
   Future<void> fetchVisitDetails() async {
     setLoading(true);
-    jwt = sharedPreferences!.getString("jwt")!;
+    jwt = sharedPreferences!.getString('jwt') ?? '';
 
     try {
       final response = await http.get(
@@ -73,6 +75,9 @@ class VisitCreateController extends GetxController {
         selectedDate = DateTime.parse(data['date']);
         doctorName = data['doctor_name'];
         update();
+        update(['date']);
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         Get.snackbar('Error', 'Failed to fetch visit details');
         Get.back();
@@ -86,6 +91,7 @@ class VisitCreateController extends GetxController {
   }
 
   Future<void> createOrUpdateVisit() async {
+    if (isLoading) return;
     if ((patientId == null && phoneTextCont.text.isEmpty) ||
         nameTextCont.text.isEmpty ||
         descriptionTextCont.text.isEmpty ||
@@ -95,8 +101,14 @@ class VisitCreateController extends GetxController {
       return;
     }
 
+    final charge = parseAmount(chargeTextCont.text);
+    if (charge == null) {
+      Get.snackbar('Error', 'Enter a valid charge, for example 25000');
+      return;
+    }
+
     setLoading(true);
-    jwt = sharedPreferences!.getString("jwt")!;
+    jwt = sharedPreferences!.getString('jwt') ?? '';
 
     try {
       final uri = visitId == null
@@ -113,7 +125,7 @@ class VisitCreateController extends GetxController {
         if (phoneTextCont.text.isNotEmpty) 'phone': phoneTextCont.text,
         'name': nameTextCont.text,
         'description': descriptionTextCont.text,
-        'charge': double.parse(chargeTextCont.text),
+        'charge': charge,
         'date': selectedDate!.toIso8601String().split('T')[0],
       };
 
@@ -128,6 +140,8 @@ class VisitCreateController extends GetxController {
                 ? 'Visit created successfully'
                 : 'Visit updated successfully');
         Get.offNamedUntil("/home", (route) => route.settings.name == '/');
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         final res = jsonDecode(response.body);
         Get.snackbar('Error', res['error']);

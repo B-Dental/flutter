@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:getx_b_dental/main.dart';
+import 'package:getx_b_dental/utils/refresh_bus.dart';
+import 'package:getx_b_dental/utils/session.dart';
 import 'package:http/http.dart' as http;
 
 class DeleteController extends GetxController {
@@ -12,7 +14,7 @@ class DeleteController extends GetxController {
       Get.offAllNamed("/"); // Navigate to login if JWT is missing
       return;
     }
-    
+
     try {
       final response = await http.delete(
         Uri.parse('$url/${type}s/$id'),
@@ -28,6 +30,9 @@ class DeleteController extends GetxController {
           'Success',
           'Item deleted successfully',
         );
+        RefreshBus.reloadAfterDelete('$type/$id');
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         final res = jsonDecode(response.body);
         Get.snackbar("Error", res['error']);

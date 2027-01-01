@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/controllers/patient_controller.dart';
 import 'package:getx_b_dental/pages/cards/patient_card.dart';
-import 'package:getx_b_dental/pages/widgets/card_scroller.dart';
+import 'package:getx_b_dental/pages/widgets/page_body.dart';
+import 'package:getx_b_dental/pages/widgets/record_list.dart';
 
 class Patient extends StatelessWidget {
   Patient({super.key});
@@ -12,80 +13,51 @@ class Patient extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
     return Scaffold(
-      floatingActionButton: Container(
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-            shape: BoxShape.circle, color: theme.colorScheme.primary),
-        child: IconButton(
-          onPressed: () {
-            Get.toNamed("/patient/create");
-          },
-          icon: const Icon(
-            Icons.person_add_alt_outlined,
-            size: 30,
-          ),
-        ),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Patients'),
       ),
-      body: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Text(
-                    'Patients: ',
-                    style: textTheme.titleSmall,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              // Search bar
-              TextField(
-                style: textTheme.labelMedium,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Get.toNamed("/patient/create"),
+        icon: const Icon(Icons.person_add_alt_1),
+        label: const Text('Add patient'),
+      ),
+      body: GetBuilder<PatientController>(
+        // Coming back to this tab, the box shows the search still in effect.
+        initState: (_) =>
+            searchController.text = Get.find<PatientController>().query,
+        builder: (controller) => Column(
+          children: [
+            PageBodyRow(
+              child: TextField(
                 controller: searchController,
-                onChanged: (value) {
-                  controller.filterPatients(value);
-                },
-                decoration: InputDecoration(
-                  labelText: 'Search by name or phone',
-                  labelStyle: textTheme.labelMedium,
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: theme.colorScheme.secondary,
-                  ),
-                  filled: true,
-                  fillColor: theme.colorScheme.surface,
-                  focusedBorder: OutlineInputBorder(
-                      borderSide:
-                          BorderSide(color: theme.colorScheme.secondary)),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                onChanged: controller.filterPatients,
+                textInputAction: TextInputAction.search,
+                decoration: const InputDecoration(
+                  hintText: 'Search by name or phone',
+                  prefixIcon: Icon(Icons.search),
                 ),
               ),
-              const SizedBox(height: 10),
-              GetBuilder<PatientController>(
-                  builder: (controller) => CardScroller(
-                        height: MediaQuery.of(context).size.height - 50 - 170,
-                        children: controller.filteredPatients
-                            .map((p) => PatientCard(
-                                  p['id'],
-                                  p['name'],
-                                  p['phone'],
-                                  p['sex'] == "Male" ? 1 : 0,
-                                ))
-                            .toList(),
-                      )),
-              const SizedBox(height: 10),
-            ],
-          ),
+            ),
+            Expanded(
+              child: RecordList(
+                loaded: controller.loaded,
+                error: controller.error,
+                onRefresh: controller.getInfo,
+                emptyIcon: Icons.person_search,
+                emptyMessage: controller.patients.isEmpty
+                    ? 'No patients yet. Add your first one.'
+                    : 'No patient matches your search.',
+                itemCount: controller.filteredPatients.length,
+                itemBuilder: (context, i) {
+                  final p = controller.filteredPatients[i];
+                  return PatientCard(p['id'], p['name'], p['phone'],
+                      p['sex'] == "Male" ? 1 : 0);
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
