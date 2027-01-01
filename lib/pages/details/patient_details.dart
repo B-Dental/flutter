@@ -1,208 +1,89 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/controllers/patient_details_controller.dart';
-import 'package:getx_b_dental/pages/widgets/card_scroller.dart';
-import 'package:getx_b_dental/pages/widgets/nav_bar.dart';
 import 'package:getx_b_dental/pages/cards/payment_card.dart';
 import 'package:getx_b_dental/pages/cards/visit_card.dart';
+import 'package:getx_b_dental/pages/widgets/details_page.dart';
+import 'package:getx_b_dental/pages/widgets/section.dart';
+import 'package:getx_b_dental/utils/amount.dart';
 
 class PatientDetails extends StatelessWidget {
-  PatientDetails({super.key});
+  PatientDetails({super.key}) {
+    controller = Get.put(PatientDetailsController(), tag: tag);
+  }
 
-  final PatientDetailsController controller =
-      Get.put(PatientDetailsController());
+  // Each open page needs its own controller, so a page opened from another
+  // record does not show that first record again.
+  final String tag = UniqueKey().toString();
+  late final PatientDetailsController controller;
+
+  void _create(String type) => Get.toNamed("/$type/create", arguments: {
+        'patientId': controller.id,
+        'patient_name': controller.name,
+        'patient_phone': controller.phone,
+        'patient_sex': controller.sex,
+      });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Container(
-          color: theme.scaffoldBackgroundColor,
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return GetBuilder<PatientDetailsController>(
+      tag: tag,
+      builder: (controller) => DetailsPage(
+        type: 'patient',
+        id: controller.id,
+        loaded: controller.loaded,
+        error: controller.error,
+        onRetry: controller.getInfo,
+        onEdit: () =>
+            Get.toNamed("/patient/create", arguments: {'id': controller.id}),
+        builder: (context) => [
+          InfoCard(children: [
+            LabeledValue(controller.phone, controller.name, large: true),
+            Wrap(spacing: 32, runSpacing: 16, children: [
+              LabeledValue('Dues', formatAmount(controller.dues)),
+              LabeledValue('Birthdate', controller.birthdate),
+              LabeledValue('Sex', controller.sex),
+            ]),
+          ]),
+          const SizedBox(height: 16),
+          Section(
+            title: 'Visits',
+            emptyMessage: 'No visits yet.',
+            action: TextButton.icon(
+              onPressed: () => _create('visit'),
+              icon: const Icon(Icons.add),
+              label: const Text('Add visit'),
+            ),
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GetBuilder<PatientDetailsController>(
-                          builder: (controller) => Row(
-                                children: [
-                                  Icon(
-                                    controller.sex == "Male"
-                                        ? Icons.person
-                                        : Icons.person_2,
-                                    color: controller.sex == "Male"
-                                        ? Colors.blue
-                                        : Colors.pink,
-                                    size: 30,
-                                  ),
-                                  Text(
-                                    controller.name,
-                                    style: textTheme.titleMedium,
-                                  ),
-                                ],
-                              )),
-                      const SizedBox(height: 10),
-                      GetBuilder<PatientDetailsController>(
-                          builder: (controller) => Text(
-                                controller.phone,
-                                style: textTheme.titleSmall,
-                              )),
-                    ],
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          Get.toNamed("/patient/create",
-                              arguments: {'id': controller.id});
-                        },
-                        icon: const Icon(
-                          Icons.edit_note_rounded,
-                          size: 36,
-                        ),
-                      ),
-                      GetBuilder<PatientDetailsController>(
-                        builder: (controller) => Text(
-                          controller.birthdate,
-                          style: textTheme.labelSmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Divider(color: theme.dividerColor),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Dues: ',
-                        style: textTheme.titleSmall,
-                      ),
-                      GetBuilder<PatientDetailsController>(
-                          builder: (controller) => Text(
-                                controller.dues,
-                                style: textTheme.labelLarge,
-                              )),
-                      Text(
-                        ' SYP',
-                        style: textTheme.labelLarge,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      buildSectionTitle("Visits:", textTheme.titleSmall),
-                      IconButton(
-                        onPressed: () {
-                          Get.toNamed(
-                            "/visit/create",
-                            arguments: {
-                              'patientId': controller.id,
-                              'patient_name': controller.name,
-                              'patient_phone': controller.phone,
-                              'patient_sex': controller.sex,
-                            },
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.add_circle_outline_sharp,
-                          size: 30,
-                        ),
-                      )
-                    ],
-                  ),
-                  GetBuilder<PatientDetailsController>(
-                      builder: (controller) => CardScroller(
-                            children: controller.visits
-                                .map((v) => VisitCard(
-                                      v['id'],
-                                      v['name'],
-                                      double.parse(v['charge'].toString()),
-                                      DateTime.parse(v['date']),
-                                    ))
-                                .toList(),
-                          )),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      buildSectionTitle("Payments:", textTheme.titleSmall),
-                      IconButton(
-                        onPressed: () {
-                          Get.toNamed(
-                            "/payment/create",
-                            arguments: {
-                              'patientId': controller.id,
-                              'patient_name': controller.name,
-                              'patient_phone': controller.phone,
-                              'patient_sex': controller.sex,
-                            },
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.monetization_on_outlined,
-                          size: 30,
-                        ),
-                      )
-                    ],
-                  ),
-                  GetBuilder<PatientDetailsController>(
-                      builder: (controller) => CardScroller(children: controller.payments
-                                .map((p) => PaymentCard(
-                                      p['id'],
-                                      controller.name,
-                                      p['Doctor']['name'],
-                                      double.parse(p['amount'].toString()),
-                                      DateTime.parse(p['date']),
-                                    ))
-                                .toList(),)),
-                ],
-              ),
-              const SizedBox(height: 20),
-              GetBuilder<PatientDetailsController>(
-                  builder: (controller) => NavBar('patient', controller.id)),
+              for (final v in controller.visits)
+                VisitCard(
+                    v['id'],
+                    v['name'],
+                    double.parse(v['charge'].toString()),
+                    DateTime.parse(v['date'])),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget buildSectionTitle(String title, TextStyle? style) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 0, 0),
-      child: Text(
-        title,
-        style: style,
-      ),
-    );
-  }
-
-  Widget buildListContainer(Color backgroundColor, List<Widget> items) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: backgroundColor,
-      ),
-      padding: const EdgeInsets.all(10),
-      height: 200,
-      child: SingleChildScrollView(
-        child: Column(children: items),
+          const SizedBox(height: 16),
+          Section(
+            title: 'Payments',
+            emptyMessage: 'No payments yet.',
+            action: TextButton.icon(
+              onPressed: () => _create('payment'),
+              icon: const Icon(Icons.add),
+              label: const Text('Add payment'),
+            ),
+            children: [
+              for (final p in controller.payments)
+                PaymentCard(
+                    p['id'],
+                    controller.name,
+                    p['Doctor']['name'],
+                    double.parse(p['amount'].toString()),
+                    DateTime.parse(p['date']),
+                    showPatient: false),
+            ],
+          ),
+        ],
       ),
     );
   }

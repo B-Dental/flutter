@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -19,10 +20,12 @@ import 'package:getx_b_dental/themes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 SharedPreferences? sharedPreferences;
-var url = "http://192.168.1.70:3000";
+const defaultUrl = "https://b-dental.albitar.dev";
+var url = defaultUrl;
 
 // Notification globals
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -32,16 +35,33 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   sharedPreferences = await SharedPreferences.getInstance();
+  url = sharedPreferences!.getString('url') ?? defaultUrl;
+
+  if (_supportsPush) {
+    await _setUpNotifications();
+  }
+
+  runApp(const MyApp());
+}
+
+/// Firebase Messaging has no Windows plugin, and web push is not configured.
+bool get _supportsPush =>
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS);
+
+Future<void> _setUpNotifications() async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Set background message handler
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   // Initialize local notifications
-  const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-  const InitializationSettings initSettings = InitializationSettings(android: androidSettings);
+  const AndroidInitializationSettings androidSettings =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+  const InitializationSettings initSettings =
+      InitializationSettings(android: androidSettings);
   await flutterLocalNotificationsPlugin.initialize(initSettings);
 
   // Request permissions
@@ -74,8 +94,6 @@ void main() async {
       );
     }
   });
-
-  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -89,18 +107,14 @@ class MyApp extends StatelessWidget {
       theme: Themes.light,
       darkTheme: Themes.dark,
       getPages: [
-        GetPage(name: "/", page: () => Login(), middlewares: [
-          AuthMiddleware()
-        ]),
+        GetPage(
+            name: "/", page: () => Login(), middlewares: [AuthMiddleware()]),
         GetPage(name: "/signup", page: () => SignUp()),
         GetPage(name: "/home", page: () => Home()),
-        
         GetPage(name: "/patient/details", page: () => PatientDetails()),
         GetPage(name: "/patient/create", page: () => PatientCreate()),
-        
         GetPage(name: "/payment/details", page: () => PaymentDetails()),
         GetPage(name: "/payment/create", page: () => PaymentCreate()),
-
         GetPage(name: "/visit/details", page: () => VisitDetails()),
         GetPage(name: "/visit/create", page: () => VisitCreate()),
       ],

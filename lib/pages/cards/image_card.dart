@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-
 class ImageCard extends StatelessWidget {
   final String imageUrl;
   final int id;
@@ -9,7 +8,7 @@ class ImageCard extends StatelessWidget {
   final String type;
 
   const ImageCard({
-    super.key, 
+    super.key,
     required this.id,
     required this.imageUrl,
     required this.date,
@@ -18,76 +17,37 @@ class ImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateTime dateTime = DateTime.parse(date);
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
+    final scheme = theme.colorScheme;
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.0),
-      ),
-      elevation: 5,
-      child: SizedBox(
-        height: 220,
-        width: 280,
+    return SizedBox(
+      width: 260,
+      child: Card(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(10.0),
-                  ),
-                  child: Image.network(
-                    imageUrl,
-                    height: 150,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        'assets/images/not_found.jpg',
-                        height: 150,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      );
-                    },
-                  ),
-                ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.fullscreen, color: Colors.white),
-                        onPressed: () {},
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.white),
-                        onPressed: () {},
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            Image.network(
+              imageUrl,
+              height: 160,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                height: 160,
+                color: scheme.surfaceContainerHighest,
+                child: Icon(Icons.broken_image_outlined,
+                    size: 40, color: scheme.onSurfaceVariant),
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(type, style: theme.textTheme.titleSmall),
                   Text(
-                    "${DateFormat('yyyy-MM-dd').format(dateTime)}\n${DateFormat('hh:mm a').format(dateTime)}",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Row(
-                    children: [
-                      Text(type, style: textTheme.labelSmall,),
-                      IconButton(
-                        icon: const Icon(Icons.info_outline),
-                        onPressed: () {},
-                      ),
-                    ],
+                    DateFormat('yyyy-MM-dd, hh:mm a')
+                        .format(DateTime.parse(date)),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),

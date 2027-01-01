@@ -71,8 +71,9 @@ class SignUp extends StatelessWidget {
                     ),
                     ElevatedButton(
                       onPressed: () {},
-                      child: Text("Sign Up",
-                      style: textTheme.labelMedium,
+                      child: Text(
+                        "Sign Up",
+                        style: textTheme.labelMedium,
                       ),
                     ),
                   ],

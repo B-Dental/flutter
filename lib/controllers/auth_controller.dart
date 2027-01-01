@@ -48,9 +48,6 @@ class AuthController extends GetxController {
 
         phoneTextCont.clear();
         passwordTextCont.clear();
-        Timer(const Duration(minutes: 30), () {
-          sharedPreferences!.clear();
-        });
 
         Get.toNamed("/home");
         Get.snackbar(

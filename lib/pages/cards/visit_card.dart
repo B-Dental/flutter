@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:getx_b_dental/pages/widgets/record_tile.dart';
+import 'package:getx_b_dental/utils/amount.dart';
 
 class VisitCard extends StatelessWidget {
   final int id;
@@ -12,56 +13,12 @@ class VisitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Card(
-      margin: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      child: Row(
-        children: <Widget>[
-          const SizedBox(width: 5),
-          IconButton(
-              onPressed: () {
-                    // Navigator.pushNamed(context, "/visit/details", arguments: id);
-                    Get.toNamed("/visit/details", arguments: id);
-              },
-              icon: const Icon(
-                Icons.info_outline,
-                size: 26,
-              )),
-          const SizedBox(width: 5),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              const SizedBox(height: 5,),
-              Text(
-                name,
-                style: textTheme.titleSmall,
-              ),
-              Text(
-                "${charge.toString().substring(0, charge.toString().indexOf("."))} SYP",
-                style: textTheme.labelSmall,
-              ),
-              const SizedBox(height: 10)
-            ],
-          ),
-          const SizedBox(
-            width: 10,
-          ),
-          Expanded(
-            child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  date.toString().substring(0, 10),
-                  style: textTheme.labelSmall,
-                )),
-          ),
-          const SizedBox(
-            width: 10,
-          )
-        ],
-      ),
+    return RecordTile(
+      icon: Icons.medical_services_outlined,
+      title: name,
+      subtitle: date.toString().substring(0, 10),
+      trailing: formatAmount(charge),
+      onTap: () => Get.toNamed("/visit/details", arguments: id),
     );
   }
 }

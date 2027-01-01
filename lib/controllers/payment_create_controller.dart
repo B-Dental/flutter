@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:getx_b_dental/main.dart';
+import 'package:getx_b_dental/utils/amount.dart';
+import 'package:getx_b_dental/utils/session.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -46,10 +48,10 @@ class PaymentCreateController extends GetxController {
   }
 
   Future<void> fetchPaymentDetails() async {
-    isLoading = true;
+    setLoading(true);
     update();
 
-    jwt = sharedPreferences!.getString("jwt")!;
+    jwt = sharedPreferences!.getString('jwt') ?? '';
 
     try {
       final response = await http.get(
@@ -68,6 +70,8 @@ class PaymentCreateController extends GetxController {
         patientPhone = data['patient_phone'];
         amountTextCont.text = data['amount'].toString();
         selectedDate = DateTime.parse(data['date']);
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         Get.snackbar('Error', 'Failed to fetch payment details');
         Get.back();
@@ -83,6 +87,7 @@ class PaymentCreateController extends GetxController {
   }
 
   Future<void> createOrUpdatePayment() async {
+    if (isLoading) return;
     if ((patientId == null && phoneTextCont.text.isEmpty) ||
         amountTextCont.text.isEmpty ||
         selectedDate == null) {
@@ -90,10 +95,16 @@ class PaymentCreateController extends GetxController {
       return;
     }
 
-    isLoading = true;
+    final amount = parseAmount(amountTextCont.text);
+    if (amount == null) {
+      Get.snackbar('Error', 'Enter a valid amount, for example 25000');
+      return;
+    }
+
+    setLoading(true);
     update();
 
-    jwt = sharedPreferences!.getString("jwt")!;
+    jwt = sharedPreferences!.getString('jwt') ?? '';
 
     try {
       final uri = paymentId == null
@@ -110,7 +121,7 @@ class PaymentCreateController extends GetxController {
       Map<String, dynamic> requestBody = {
         if (patientId != null) 'patient_id': patientId,
         if (phoneTextCont.text.isNotEmpty) 'phone': phoneTextCont.text,
-        'amount': double.parse(amountTextCont.text),
+        'amount': amount,
         'date': selectedDate!.toIso8601String().split('T')[0],
       };
 
@@ -126,7 +137,7 @@ class PaymentCreateController extends GetxController {
           headers: headers,
           body: jsonEncode({
             // 'patient_id': patientId,
-            'amount': double.parse(amountTextCont.text),
+            'amount': amount,
             'date': selectedDate!.toIso8601String().split('T')[0],
           }),
         );
@@ -140,6 +151,8 @@ class PaymentCreateController extends GetxController {
                 ? 'Payment created successfully'
                 : 'Payment updated successfully');
         Get.offNamedUntil("/home", (route) => route.settings.name == '/');
+      } else if (response.statusCode == 401) {
+        expireSession();
       } else {
         final res = jsonDecode(response.body);
         Get.snackbar('Error', res['error']);
@@ -148,7 +161,7 @@ class PaymentCreateController extends GetxController {
       Get.snackbar('Error', 'Network error occurred');
     }
 
-    isLoading = false;
+    setLoading(false);
     update();
   }
 }
