@@ -17,6 +17,7 @@ import 'package:getx_b_dental/pages/details/payment_details.dart';
 import 'package:getx_b_dental/pages/details/visit_details.dart';
 import 'package:getx_b_dental/pages/home.dart';
 import 'package:getx_b_dental/themes.dart';
+import 'package:getx_b_dental/utils/configured_url.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 SharedPreferences? sharedPreferences;
@@ -36,7 +37,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   sharedPreferences = await SharedPreferences.getInstance();
-  url = sharedPreferences!.getString('url') ?? defaultUrl;
+  url = configuredUrl ?? sharedPreferences!.getString('url') ?? defaultUrl;
 
   if (_supportsPush) {
     await _setUpNotifications();

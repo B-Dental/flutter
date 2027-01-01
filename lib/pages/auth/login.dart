@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:getx_b_dental/controllers/auth_controller.dart';
 import 'package:getx_b_dental/pages/cards/url_input_dialog.dart';
+import 'package:getx_b_dental/utils/configured_url.dart';
 
 class Login extends StatelessWidget {
   Login({super.key});
@@ -17,15 +18,17 @@ class Login extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(
-            tooltip: 'Server address',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Get.defaultDialog(
-              title: "Server address",
-              contentPadding: const EdgeInsets.all(16),
-              content: UrlInputDialog(),
+          // A server set through BACKEND_URL cannot be changed here.
+          if (configuredUrl == null)
+            IconButton(
+              tooltip: 'Server address',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => Get.defaultDialog(
+                title: "Server address",
+                contentPadding: const EdgeInsets.all(16),
+                content: UrlInputDialog(),
+              ),
             ),
-          ),
           const SizedBox(width: 4),
         ],
       ),
